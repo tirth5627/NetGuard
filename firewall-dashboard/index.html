@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="NetGuard — Local firewall and network traffic monitor. View real-time packet captures across L2-L7 layers." />
+    <title>NetGuard — Network Firewall Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <!-- Header -->
+    <header id="app-header">
+      <div class="header-left">
+        <div class="logo">
+          <span class="logo-icon">🛡️</span>
+          <h1>NetGuard</h1>
+        </div>
+        <span class="version-badge">v0.1.0</span>
+      </div>
+      <div class="header-right">
+        <div class="connection-status" id="connection-status">
+          <span class="status-dot"></span>
+          <span class="status-text">Disconnected</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="app-main">
+      <!-- Stats Cards -->
+      <section class="stats-grid" id="stats-grid">
+        <div class="stat-card" id="stat-packets">
+          <div class="stat-icon">📦</div>
+          <div class="stat-info">
+            <span class="stat-value" id="total-packets">0</span>
+            <span class="stat-label">Total Packets</span>
+          </div>
+        </div>
+        <div class="stat-card" id="stat-bytes">
+          <div class="stat-icon">📊</div>
+          <div class="stat-info">
+            <span class="stat-value" id="total-bytes">0 B</span>
+            <span class="stat-label">Data Captured</span>
+          </div>
+        </div>
+        <div class="stat-card" id="stat-rate">
+          <div class="stat-icon">⚡</div>
+          <div class="stat-info">
+            <span class="stat-value" id="packets-rate">0/s</span>
+            <span class="stat-label">Packet Rate</span>
+          </div>
+        </div>
+        <div class="stat-card" id="stat-protocols">
+          <div class="stat-icon">🌐</div>
+          <div class="stat-info">
+            <span class="stat-value" id="active-protocols">—</span>
+            <span class="stat-label">Top Protocol</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Protocol Distribution -->
+      <section class="protocol-section" id="protocol-section">
+        <h2 class="section-title">Protocol Distribution</h2>
+        <div class="protocol-bars" id="protocol-bars">
+          <div class="proto-bar-group" data-proto="TCP">
+            <div class="proto-bar-label">
+              <span class="proto-badge proto-tcp">TCP</span>
+              <span class="proto-count" id="proto-tcp-count">0</span>
+            </div>
+            <div class="proto-bar-track">
+              <div class="proto-bar-fill proto-fill-tcp" id="proto-tcp-bar" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="proto-bar-group" data-proto="UDP">
+            <div class="proto-bar-label">
+              <span class="proto-badge proto-udp">UDP</span>
+              <span class="proto-count" id="proto-udp-count">0</span>
+            </div>
+            <div class="proto-bar-track">
+              <div class="proto-bar-fill proto-fill-udp" id="proto-udp-bar" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="proto-bar-group" data-proto="ICMP">
+            <div class="proto-bar-label">
+              <span class="proto-badge proto-icmp">ICMP</span>
+              <span class="proto-count" id="proto-icmp-count">0</span>
+            </div>
+            <div class="proto-bar-track">
+              <div class="proto-bar-fill proto-fill-icmp" id="proto-icmp-bar" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="proto-bar-group" data-proto="ARP">
+            <div class="proto-bar-label">
+              <span class="proto-badge proto-arp">ARP</span>
+              <span class="proto-count" id="proto-arp-count">0</span>
+            </div>
+            <div class="proto-bar-track">
+              <div class="proto-bar-fill proto-fill-arp" id="proto-arp-bar" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="proto-bar-group" data-proto="DNS">
+            <div class="proto-bar-label">
+              <span class="proto-badge proto-dns">DNS</span>
+              <span class="proto-count" id="proto-dns-count">0</span>
+            </div>
+            <div class="proto-bar-track">
+              <div class="proto-bar-fill proto-fill-dns" id="proto-dns-bar" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="proto-bar-group" data-proto="TLS">
+            <div class="proto-bar-label">
+              <span class="proto-badge proto-tls">TLS</span>
+              <span class="proto-count" id="proto-tls-count">0</span>
+            </div>
+            <div class="proto-bar-track">
+              <div class="proto-bar-fill proto-fill-tls" id="proto-tls-bar" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Filter Bar -->
+      <section class="filter-bar" id="filter-bar">
+        <div class="search-wrapper">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="filter-input" placeholder="Filter by IP, port, protocol, MAC..." />
+        </div>
+        <div class="filter-chips" id="filter-chips">
+          <button class="chip active" data-filter="all">All</button>
+          <button class="chip" data-filter="TCP">TCP</button>
+          <button class="chip" data-filter="UDP">UDP</button>
+          <button class="chip" data-filter="DNS">DNS</button>
+          <button class="chip" data-filter="HTTP">HTTP</button>
+          <button class="chip" data-filter="TLS">TLS</button>
+          <button class="chip" data-filter="ARP">ARP</button>
+          <button class="chip" data-filter="ICMP">ICMP</button>
+        </div>
+        <div class="filter-actions">
+          <button class="btn-icon" id="btn-pause" title="Pause/Resume capture">
+            <span id="pause-icon">⏸️</span>
+          </button>
+          <button class="btn-icon" id="btn-clear" title="Clear all packets">🗑️</button>
+        </div>
+      </section>
+
+      <!-- Packet Table -->
+      <section class="table-container" id="table-container">
+        <table class="packet-table" id="packet-table">
+          <thead>
+            <tr>
+              <th class="col-id">#</th>
+              <th class="col-time">Time</th>
+              <th class="col-dir">Dir</th>
+              <th class="col-src-ip">Source IP</th>
+              <th class="col-dst-ip">Dest IP</th>
+              <th class="col-proto">Protocol</th>
+              <th class="col-src-port">S.Port</th>
+              <th class="col-dst-port">D.Port</th>
+              <th class="col-app">App Layer</th>
+              <th class="col-len">Length</th>
+              <th class="col-details">Details</th>
+            </tr>
+          </thead>
+          <tbody id="packet-tbody">
+            <!-- Packets will be inserted here -->
+          </tbody>
+        </table>
+        <div class="empty-state" id="empty-state">
+          <div class="empty-icon">📡</div>
+          <h3>Waiting for packets...</h3>
+          <p>Make sure the backend is running and connected via WebSocket.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Packet Detail Slide-Out Panel -->
+    <div class="detail-overlay" id="detail-overlay"></div>
+    <aside class="detail-panel" id="detail-panel">
+      <div class="detail-header">
+        <h2>Packet Details</h2>
+        <button class="detail-close" id="detail-close">✕</button>
+      </div>
+      <div class="detail-body" id="detail-body">
+        <!-- Filled dynamically -->
+      </div>
+    </aside>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

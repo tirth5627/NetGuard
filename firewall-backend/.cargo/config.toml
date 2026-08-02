@@ -1,0 +1,10 @@
+[build]
+# Use C:\cargo-target to avoid Windows file-locking issues with the project target dir
+target-dir = "C:\\cargo-target"
+# Single job prevents dlltool parallel temp-file permission errors on Windows GNU toolchain
+jobs = 1
+
+[target.x86_64-pc-windows-gnu]
+# Ensure MinGW linker is used
+linker = "C:\\msys64\\mingw64\\bin\\gcc.exe"
+ar = "C:\\msys64\\mingw64\\bin\\ar.exe"
